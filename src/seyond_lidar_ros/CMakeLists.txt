@@ -30,6 +30,12 @@ endif()
 if($ENV{ROS_VERSION} MATCHES "2")
   add_definitions(-DROS2_MAKE)
 
+  # Build the SDK's static libraries as part of this package (upstream expects build.bash to prebuild them into
+  # ${SEYOND_SDK_PATH}/lib, which colcon and CI never run)
+  # The SDK declares cmake_minimum_required(VERSION 3.0), which CMake 4 rejects
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+  add_subdirectory(${SEYOND_SDK_PATH}/src ${CMAKE_CURRENT_BINARY_DIR}/seyond_sdk)
+
   if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_options(-Wno-format-extra-args -Wno-format)
   endif()
@@ -83,9 +89,9 @@ if($ENV{ROS_VERSION} MATCHES "2")
   )
 
   target_link_libraries(seyond_node
-    innolidarsdkclient.a
-    innolidarsdkcommon.a
-    innolidarutils.a
+    innolidarsdkclient
+    innolidarsdkcommon
+    innolidarutils
     ${YAML_CPP_LIBRARIES}
   )
 
@@ -199,9 +205,9 @@ if($ENV{ROS_VERSION} MATCHES "1")
   target_link_libraries(seyond_node
     ${catkin_LIBRARIES}
     ${YAML_CPP_LIBRARIES}
-    innolidarsdkclient.a
-    innolidarsdkcommon.a
-    innolidarutils.a
+    innolidarsdkclient
+    innolidarsdkcommon
+    innolidarutils
   )
 
   # seyond_test
